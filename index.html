@@ -1,0 +1,1635 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TASK QUEST</title>
+
+<style>
+/* =================================
+   1. 見た目（CSS）
+================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #101827;
+    color: #f5edda;
+    font-family: "Courier New", "Meiryo", monospace;
+}
+
+button, input, select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+    border: 2px solid #d7b46a;
+    background: #293a50;
+    color: #fff4d5;
+    padding: 10px 14px;
+    border-radius: 4px;
+    font-weight: bold;
+}
+
+button:hover {
+    background: #405875;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+    outline: 3px solid #ffe17a;
+    outline-offset: 3px;
+}
+
+button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+header {
+    background: #18263b;
+    border-bottom: 3px solid #c99c4c;
+    padding: 16px;
+}
+
+.header-inner {
+    max-width: 1200px;
+    margin: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: bold;
+    color: #ffda79;
+    letter-spacing: 2px;
+}
+
+.player-info {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 13px;
+}
+
+.stat {
+    background: #24344a;
+    border: 1px solid #64758c;
+    padding: 9px;
+    border-radius: 4px;
+}
+
+nav {
+    background: #202e42;
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px;
+    flex-wrap: wrap;
+}
+
+nav button.active {
+    background: #9b672e;
+    color: white;
+}
+
+main {
+    max-width: 1200px;
+    margin: 20px auto;
+    padding: 0 15px;
+}
+
+.panel {
+    background: #1c2a3d;
+    border: 2px solid #77613d;
+    border-radius: 6px;
+    padding: 18px;
+    margin-bottom: 18px;
+}
+
+h2 {
+    color: #ffdb83;
+    border-bottom: 1px solid #826b45;
+    padding-bottom: 10px;
+}
+
+h3 {
+    color: #f5cf7a;
+}
+
+.battle-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.battle-scene {
+    min-height: 340px;
+    background:
+        linear-gradient(#233e56 0%, #385b62 65%, #253d38 65%, #182c29 100%);
+    border: 3px solid #9a804d;
+    border-radius: 6px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    text-align: center;
+}
+
+.character {
+    font-size: 75px;
+    image-rendering: pixelated;
+    filter: drop-shadow(3px 4px 0 #111);
+}
+
+.monster {
+    font-size: 90px;
+    transition: transform .2s, opacity .2s;
+    filter: drop-shadow(3px 4px 0 #111);
+}
+
+.monster.hit {
+    transform: translateX(12px) rotate(8deg);
+    opacity: .45;
+}
+
+.attack-number {
+    position: absolute;
+    top: 25%;
+    right: 15%;
+    font-size: 30px;
+    font-weight: bold;
+    color: #ffe45e;
+    text-shadow: 2px 2px #8c251b;
+    animation: damage .8s forwards;
+    pointer-events: none;
+}
+
+@keyframes damage {
+    from { transform: translateY(0); opacity: 1; }
+    to { transform: translateY(-55px); opacity: 0; }
+}
+
+.hp-bar, .exp-bar {
+    height: 18px;
+    background: #111820;
+    border: 1px solid #aaa;
+    border-radius: 3px;
+    overflow: hidden;
+    margin: 8px 0;
+}
+
+.hp-fill {
+    height: 100%;
+    background: #dc4545;
+    width: 100%;
+    transition: width .3s;
+}
+
+.exp-fill {
+    height: 100%;
+    background: #45a9df;
+    width: 0%;
+    transition: width .3s;
+}
+
+.todo-form {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.todo-form input {
+    flex: 1;
+    min-width: 140px;
+    padding: 12px;
+    background: #f6f0df;
+    color: #222;
+    border: 2px solid #9e885b;
+    border-radius: 4px;
+}
+
+select {
+    background: #f6f0df;
+    color: #222;
+    padding: 10px;
+    border: 2px solid #9e885b;
+    border-radius: 4px;
+}
+
+.todo-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 5px;
+    border-bottom: 1px solid #536176;
+    flex-wrap: wrap;
+}
+
+.todo-item input[type="checkbox"] {
+    width: 23px;
+    height: 23px;
+    flex-shrink: 0;
+}
+
+.todo-title {
+    flex: 1;
+    overflow-wrap: anywhere;
+}
+
+.done {
+    text-decoration: line-through;
+    color: #9b9b9b;
+}
+
+.small {
+    font-size: 12px;
+    color: #c6c5ba;
+}
+
+.log {
+    height: 130px;
+    overflow-y: auto;
+    background: #101923;
+    padding: 10px;
+    border: 1px solid #57657b;
+    font-size: 13px;
+}
+
+.shop-grid, .book-grid, .achievement-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px;
+}
+
+.item-card {
+    background: #27394e;
+    border: 1px solid #8b754c;
+    padding: 14px;
+    border-radius: 5px;
+}
+
+.item-icon {
+    font-size: 42px;
+    text-align: center;
+}
+
+.item-card button {
+    width: 100%;
+    margin-top: 8px;
+}
+
+.page {
+    display: none;
+}
+
+.page.active {
+    display: block;
+}
+
+.empty {
+    color: #c8c8c8;
+    padding: 20px 0;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #aeb8c4;
+    font-size: 12px;
+}
+
+@media(max-width: 700px) {
+    .battle-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .battle-scene {
+        min-height: 260px;
+    }
+
+    .player-info {
+        width: 100%;
+    }
+
+    .stat {
+        flex: 1;
+        text-align: center;
+    }
+
+    nav button {
+        flex: 1 1 28%;
+    }
+
+    .logo {
+        font-size: 21px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="header-inner">
+        <div class="logo">⚔ TASK QUEST</div>
+
+        <div class="player-info">
+            <div class="stat">PLAYER<br><span id="playerName">冒険者</span></div>
+            <div class="stat">LEVEL<br><span id="level">1</span></div>
+            <div class="stat">EXP<br><span id="exp">0 / 100</span></div>
+            <div class="stat">POINT<br><span id="points">0</span> pt</div>
+        </div>
+    </div>
+</header>
+
+<nav>
+    <button class="active" data-page="home">HOME</button>
+    <button data-page="battle">BATTLE</button>
+    <button data-page="quest">QUEST</button>
+    <button data-page="shop">SHOP</button>
+    <button data-page="status">STATUS</button>
+    <button data-page="book">MONSTER BOOK</button>
+</nav>
+
+<main>
+
+<!-- HOME -->
+<section id="home" class="page active">
+
+    <div class="panel">
+        <h2>🏰 ADVENTURE STATUS</h2>
+
+        <div class="battle-layout">
+            <div>
+                <h3>現在の冒険</h3>
+                <p id="homeMonster">スライム</p>
+                <p id="homeHP">HP 30 / 30</p>
+                <div class="hp-bar">
+                    <div class="hp-fill" id="homeHPBar"></div>
+                </div>
+            </div>
+
+            <div>
+                <h3>PLAYER STATUS</h3>
+                <p id="homeLevel">LEVEL 1</p>
+                <p id="homeExp">EXP 0 / 100</p>
+                <div class="exp-bar">
+                    <div class="exp-fill" id="homeExpBar"></div>
+                </div>
+                <p id="homePoints">QUEST POINT 0 pt</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>📜 ADVENTURE GUIDE</h2>
+        <p>ToDoを達成してモンスターを攻撃しよう！</p>
+        <p>敵を倒すと経験値とポイントを獲得できます。</p>
+        <p>獲得したポイントで武器やアイテムを購入しましょう。</p>
+        <button onclick="showPage('quest')">QUESTへ進む</button>
+        <button onclick="showPage('battle')">BATTLEへ進む</button>
+    </div>
+
+</section>
+
+<!-- BATTLE -->
+<section id="battle" class="page">
+
+    <div class="panel">
+        <h2>⚔ BATTLE FIELD</h2>
+
+        <div class="battle-layout">
+
+            <div>
+                <h3>PLAYER</h3>
+
+                <div class="battle-scene">
+                    <div>
+                        <div class="character">🧙</div>
+                        <p>HERO</p>
+                    </div>
+
+                    <div>
+                        <div class="monster" id="battleMonster">🟢</div>
+                        <p id="battleMonsterName">スライム</p>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <h3>ENEMY STATUS</h3>
+                <p id="enemyName">スライム</p>
+                <p id="enemyHP">HP 30 / 30</p>
+
+                <div class="hp-bar">
+                    <div class="hp-fill" id="enemyHPBar"></div>
+                </div>
+
+                <p>PLAYER ATTACK: <span id="attackPower">10</span></p>
+                <p>LAST DAMAGE: <span id="lastDamage">0</span></p>
+
+                <h3>BATTLE LOG</h3>
+                <div class="log" id="battleLog" aria-live="polite">
+                    <p>冒険が始まった！</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</section>
+
+<!-- QUEST -->
+<section id="quest" class="page">
+
+    <div class="panel">
+        <h2>📜 QUEST MANAGEMENT</h2>
+
+        <div class="todo-form">
+
+            <input
+                id="todoInput"
+                type="text"
+                placeholder="やることを入力"
+                aria-label="やることを入力"
+                maxlength="150"
+            >
+
+            <select id="difficulty" aria-label="難易度">
+                <option value="easy">簡単</option>
+                <option value="normal" selected>普通</option>
+                <option value="hard">難しい</option>
+                <option value="veryhard">非常に難しい</option>
+            </select>
+
+            <select id="category" aria-label="カテゴリー">
+                <option>勉強</option>
+                <option>運動</option>
+                <option>生活</option>
+                <option>その他</option>
+            </select>
+
+            <input id="deadline" type="date" aria-label="期限">
+
+            <button id="addTodo">＋ 追加</button>
+        </div>
+
+        <div id="todoList"></div>
+
+        <p id="todoCount"></p>
+    </div>
+
+    <div class="panel">
+        <h3>⚔ QUEST REWARD</h3>
+        <p>簡単：10ダメージ / 5pt / 10EXP</p>
+        <p>普通：20ダメージ / 10pt / 20EXP</p>
+        <p>難しい：40ダメージ / 20pt / 40EXP</p>
+        <p>非常に難しい：60ダメージ / 30pt / 60EXP</p>
+    </div>
+
+</section>
+
+<!-- SHOP -->
+<section id="shop" class="page">
+
+    <div class="panel">
+        <h2>🏪 ITEM SHOP</h2>
+        <p>所持ポイント：<span id="shopPoints">0</span> pt</p>
+
+        <h3>⚔ WEAPONS</h3>
+        <div id="weaponShop" class="shop-grid"></div>
+
+        <h3>🧪 CONSUMABLES</h3>
+        <div id="itemShop" class="shop-grid"></div>
+    </div>
+
+</section>
+
+<!-- STATUS -->
+<section id="status" class="page">
+
+    <div class="panel">
+        <h2>🛡 PLAYER STATUS</h2>
+
+        <p>PLAYER NAME：<span id="statusName">冒険者</span></p>
+        <p>LEVEL：<span id="statusLevel">1</span></p>
+        <p>EXP：<span id="statusExp">0</span></p>
+        <p>POINT：<span id="statusPoints">0</span></p>
+
+        <hr>
+
+        <h3>⚔ EQUIPMENT</h3>
+        <p>WEAPON：<span id="equippedWeapon">素手</span></p>
+        <p>ATTACK BONUS：+<span id="weaponBonus">0</span></p>
+
+        <h3>🎒 INVENTORY</h3>
+        <div id="inventory"></div>
+    </div>
+
+</section>
+
+<!-- MONSTER BOOK -->
+<section id="book" class="page">
+
+    <div class="panel">
+        <h2>📖 MONSTER BOOK</h2>
+        <div id="monsterBook" class="book-grid"></div>
+    </div>
+
+</section>
+
+<!-- ACHIEVEMENTS -->
+<section class="panel">
+    <h2>🏆 ACHIEVEMENTS</h2>
+    <div id="achievements" class="achievement-grid"></div>
+</section>
+
+</main>
+
+<footer>
+    TASK QUEST © 2026
+    <br>REAL LIFE QUEST × FANTASY RPG
+</footer>
+
+<script>
+/* =================================
+   2. ゲームデータ
+================================= */
+
+// 難易度ごとの報酬
+const difficulties = {
+    easy: {
+        name: "簡単",
+        damage: 10,
+        points: 5,
+        exp: 10
+    },
+    normal: {
+        name: "普通",
+        damage: 20,
+        points: 10,
+        exp: 20
+    },
+    hard: {
+        name: "難しい",
+        damage: 40,
+        points: 20,
+        exp: 40
+    },
+    veryhard: {
+        name: "非常に難しい",
+        damage: 60,
+        points: 30,
+        exp: 60
+    }
+};
+
+// モンスター
+const monsters = [
+    {
+        id: "slime",
+        name: "スライム",
+        emoji: "🟢",
+        hp: 30,
+        reward: 10,
+        exp: 30
+    },
+    {
+        id: "goblin",
+        name: "ゴブリン",
+        emoji: "👺",
+        hp: 80,
+        reward: 25,
+        exp: 60
+    },
+    {
+        id: "orc",
+        name: "オーク",
+        emoji: "👹",
+        hp: 250,
+        reward: 100,
+        exp: 150
+    },
+    {
+        id: "dragon",
+        name: "ドラゴン",
+        emoji: "🐉",
+        hp: 800,
+        reward: 400,
+        exp: 500
+    }
+];
+
+// 武器
+const weapons = [
+    {
+        id: "wood",
+        name: "木の剣",
+        price: 50,
+        bonus: 5,
+        icon: "🗡️"
+    },
+    {
+        id: "iron",
+        name: "鉄の剣",
+        price: 150,
+        bonus: 15,
+        icon: "⚔️"
+    },
+    {
+        id: "fire",
+        name: "炎の剣",
+        price: 400,
+        bonus: 40,
+        icon: "🔥"
+    },
+    {
+        id: "thunder",
+        name: "雷神の剣",
+        price: 1000,
+        bonus: 80,
+        icon: "⚡"
+    }
+];
+
+// 消耗品
+const items = [
+    {
+        id: "potion",
+        name: "回復薬",
+        price: 30,
+        icon: "🧪",
+        description: "HP回復用アイテム"
+    },
+    {
+        id: "bomb",
+        name: "爆弾",
+        price: 100,
+        icon: "💣",
+        description: "敵に追加ダメージ"
+    },
+    {
+        id: "thunderStone",
+        name: "雷の魔石",
+        price: 250,
+        icon: "🔮",
+        description: "敵に大ダメージ"
+    }
+];
+
+// 実績
+const achievementList = [
+    {
+        id: "firstTask",
+        name: "初めての一撃",
+        description: "初めてToDoを完了する"
+    },
+    {
+        id: "firstMonster",
+        name: "初討伐",
+        description: "初めて敵を倒す"
+    },
+    {
+        id: "firstBuy",
+        name: "買い物上手",
+        description: "初めて買い物をする"
+    },
+    {
+        id: "level5",
+        name: "冒険者",
+        description: "レベル5に到達する"
+    },
+    {
+        id: "dragon",
+        name: "ドラゴンスレイヤー",
+        description: "ドラゴンを倒す"
+    }
+];
+
+/* =================================
+   3. 保存データ
+================================= */
+
+const defaultData = {
+    playerName: "冒険者",
+    level: 1,
+    exp: 0,
+    points: 0,
+    todos: [],
+    monsterIndex: 0,
+    monsterHP: 30,
+    defeated: {},
+    weapons: [],
+    items: {},
+    equippedWeapon: null,
+    totalTasks: 0,
+    totalKills: 0,
+    totalPoints: 0,
+    totalExp: 0,
+    achievements: {},
+    history: []
+};
+
+let game = loadGame();
+
+function loadGame() {
+    try {
+        const saved = localStorage.getItem("taskQuestData");
+
+        if (!saved) {
+            return structuredClone(defaultData);
+        }
+
+        const data = JSON.parse(saved);
+
+        if (!data || typeof data !== "object" || Array.isArray(data)) {
+            throw new Error("データ形式が不正です");
+        }
+
+        const result = {
+            ...defaultData,
+            ...data
+        };
+
+        result.todos = Array.isArray(result.todos)
+            ? result.todos.filter(todo =>
+                todo &&
+                typeof todo.id === "string" &&
+                typeof todo.title === "string" &&
+                typeof todo.completed === "boolean" &&
+                difficulties[todo.difficulty]
+            )
+            : [];
+
+        result.defeated = result.defeated &&
+            typeof result.defeated === "object"
+            ? result.defeated
+            : {};
+
+        result.weapons = Array.isArray(result.weapons)
+            ? result.weapons.filter(id =>
+                weapons.some(w => w.id === id)
+            )
+            : [];
+
+        result.items = result.items &&
+            typeof result.items === "object"
+            ? result.items
+            : {};
+
+        result.achievements = result.achievements &&
+            typeof result.achievements === "object"
+            ? result.achievements
+            : {};
+
+        result.level = Math.max(1, Number(result.level) || 1);
+        result.exp = Math.max(0, Number(result.exp) || 0);
+        result.points = Math.max(0, Number(result.points) || 0);
+        result.monsterIndex = Math.min(
+            monsters.length - 1,
+            Math.max(0, Number(result.monsterIndex) || 0)
+        );
+
+        const currentMonster = monsters[result.monsterIndex];
+
+        result.monsterHP = Math.min(
+            currentMonster.hp,
+            Math.max(0, Number(result.monsterHP) || 0)
+        );
+
+        return result;
+
+    } catch (error) {
+        console.error("読み込みエラー", error);
+        return structuredClone(defaultData);
+    }
+}
+
+function saveGame() {
+    try {
+        localStorage.setItem("taskQuestData", JSON.stringify(game));
+    } catch (error) {
+        alert("保存に失敗しました。ブラウザの保存容量を確認してください。");
+    }
+}
+
+/* =================================
+   4. 共通処理
+================================= */
+
+// ページ切り替え
+function showPage(page) {
+
+    document.querySelectorAll(".page").forEach(section => {
+        section.classList.remove("active");
+    });
+
+    document.getElementById(page).classList.add("active");
+
+    document.querySelectorAll("nav button").forEach(button => {
+        button.classList.toggle(
+            "active",
+            button.dataset.page === page
+        );
+    });
+
+    renderAll();
+}
+
+document.querySelectorAll("nav button").forEach(button => {
+    button.addEventListener("click", () => {
+        showPage(button.dataset.page);
+    });
+});
+
+// 現在の敵
+function currentMonster() {
+    return monsters[game.monsterIndex];
+}
+
+// 攻撃力
+function attackBonus() {
+    const weapon = weapons.find(w =>
+        w.id === game.equippedWeapon
+    );
+
+    return weapon ? weapon.bonus : 0;
+}
+
+// 必要経験値
+function requiredExp() {
+    return 100 + 50 * (game.level - 1);
+}
+
+// 戦闘ログ
+function addLog(message) {
+
+    game.history.unshift({
+        message: message,
+        date: new Date().toLocaleTimeString("ja-JP")
+    });
+
+    game.history = game.history.slice(0, 30);
+
+    const log = document.getElementById("battleLog");
+
+    log.textContent = "";
+
+    game.history.forEach(entry => {
+        const p = document.createElement("p");
+        p.textContent = entry.date + " " + entry.message;
+        log.appendChild(p);
+    });
+}
+
+// 経験値追加
+function gainExp(amount) {
+
+    game.exp += amount;
+    game.totalExp += amount;
+
+    while (game.exp >= requiredExp()) {
+
+        game.exp -= requiredExp();
+        game.level++;
+
+        addLog("LEVEL UP！ レベル" + game.level + "になった！");
+
+        if (game.level >= 5) {
+            unlockAchievement("level5");
+        }
+    }
+}
+
+// 実績解除
+function unlockAchievement(id) {
+
+    if (game.achievements[id]) return;
+
+    game.achievements[id] = true;
+
+    const achievement = achievementList.find(a => a.id === id);
+
+    if (achievement) {
+        addLog("実績解除：" + achievement.name);
+    }
+}
+
+/* =================================
+   5. 戦闘処理
+================================= */
+
+function attackMonster(damage) {
+
+    const monster = currentMonster();
+
+    if (game.monsterHP <= 0) return;
+
+    const actualDamage = Math.min(damage, game.monsterHP);
+
+    game.monsterHP = Math.max(
+        0,
+        game.monsterHP - damage
+    );
+
+    document.getElementById("lastDamage").textContent =
+        actualDamage;
+
+    const enemy = document.getElementById("battleMonster");
+
+    enemy.classList.add("hit");
+
+    setTimeout(() => {
+        enemy.classList.remove("hit");
+    }, 250);
+
+    const number = document.createElement("div");
+    number.className = "attack-number";
+    number.textContent = "-" + actualDamage;
+
+    document.querySelector(".battle-scene").appendChild(number);
+
+    setTimeout(() => number.remove(), 850);
+
+    addLog(monster.name + "に" + actualDamage + "ダメージ！");
+
+    if (game.monsterHP <= 0) {
+        defeatMonster();
+    }
+
+    saveGame();
+    renderAll();
+}
+
+function defeatMonster() {
+
+    const monster = currentMonster();
+
+    game.points += monster.reward;
+    game.totalPoints += monster.reward;
+
+    gainExp(monster.exp);
+
+    game.defeated[monster.id] =
+        (game.defeated[monster.id] || 0) + 1;
+
+    game.totalKills++;
+
+    unlockAchievement("firstMonster");
+
+    if (monster.id === "dragon") {
+        unlockAchievement("dragon");
+    }
+
+    addLog(monster.name + "を撃破！ +" +
+        monster.reward + "pt");
+
+    if (game.monsterIndex < monsters.length - 1) {
+
+        game.monsterIndex++;
+
+        const next = currentMonster();
+
+        game.monsterHP = next.hp;
+
+        addLog("新しい敵 " + next.name + " が現れた！");
+
+    } else {
+
+        addLog("すべてのモンスターを撃破した！");
+        addLog("ドラゴンが再び現れた！");
+
+        game.monsterIndex = 0;
+        game.monsterHP = monsters[0].hp;
+    }
+}
+
+/* =================================
+   6. ToDo処理
+================================= */
+
+function addTodo() {
+
+    const input = document.getElementById("todoInput");
+    const title = input.value.trim();
+
+    if (!title) {
+        input.focus();
+        return;
+    }
+
+    const difficulty = document.getElementById("difficulty").value;
+    const category = document.getElementById("category").value;
+    const deadline = document.getElementById("deadline").value;
+
+    game.todos.push({
+        id: crypto.randomUUID(),
+        title: title,
+        difficulty: difficulty,
+        category: category,
+        deadline: deadline,
+        completed: false,
+        createdAt: new Date().toISOString(),
+        completedAt: null
+    });
+
+    input.value = "";
+
+    saveGame();
+    renderAll();
+
+    input.focus();
+}
+
+document.getElementById("addTodo").addEventListener(
+    "click",
+    addTodo
+);
+
+document.getElementById("todoInput").addEventListener(
+    "keydown",
+    event => {
+        if (event.key === "Enter") {
+            addTodo();
+        }
+    }
+);
+
+// ToDo完了
+function completeTodo(id) {
+
+    const todo = game.todos.find(t => t.id === id);
+
+    if (!todo || todo.completed) return;
+
+    todo.completed = true;
+    todo.completedAt = new Date().toISOString();
+
+    const reward = difficulties[todo.difficulty];
+
+    game.totalTasks++;
+
+    unlockAchievement("firstTask");
+
+    // ToDoの難易度と武器の補正を合計
+    const damage = reward.damage + attackBonus();
+
+    // 攻撃
+    attackMonster(damage);
+
+    // ToDo報酬
+    game.points += reward.points;
+    game.totalPoints += reward.points;
+
+    gainExp(reward.exp);
+
+    addLog("QUEST達成！ +" + reward.points + "pt");
+
+    saveGame();
+    renderAll();
+}
+
+// ToDo削除
+function deleteTodo(id) {
+
+    if (!confirm("このToDoを削除しますか？")) return;
+
+    game.todos = game.todos.filter(t => t.id !== id);
+
+    saveGame();
+    renderAll();
+}
+
+// ToDo表示
+function renderTodos() {
+
+    const list = document.getElementById("todoList");
+
+    list.textContent = "";
+
+    const remaining = game.todos.filter(t => !t.completed).length;
+
+    document.getElementById("todoCount").textContent =
+        "残り " + remaining + " 件（全部で " +
+        game.todos.length + " 件）";
+
+    if (game.todos.length === 0) {
+
+        const p = document.createElement("p");
+
+        p.className = "empty";
+        p.textContent =
+            "まだやることがありません。上の欄に入力して追加しましょう。";
+
+        list.appendChild(p);
+
+        return;
+    }
+
+    game.todos.forEach(todo => {
+
+        const row = document.createElement("div");
+        row.className = "todo-item";
+
+        const checkbox = document.createElement("input");
+
+        checkbox.type = "checkbox";
+        checkbox.checked = todo.completed;
+        checkbox.disabled = todo.completed;
+
+        checkbox.setAttribute(
+            "aria-label",
+            todo.title + "を完了する"
+        );
+
+        checkbox.addEventListener("change", () => {
+            if (checkbox.checked) {
+                completeTodo(todo.id);
+            }
+        });
+
+        const title = document.createElement("span");
+
+        title.className = "todo-title";
+
+        if (todo.completed) {
+            title.classList.add("done");
+        }
+
+        title.textContent = todo.title;
+
+        const detail = document.createElement("span");
+
+        detail.className = "small";
+
+        detail.textContent =
+            difficulties[todo.difficulty].name +
+            " / " + todo.category +
+            (todo.deadline ? " / 期限：" + todo.deadline : "");
+
+        const del = document.createElement("button");
+
+        del.textContent = "削除";
+
+        del.addEventListener("click", () => {
+            deleteTodo(todo.id);
+        });
+
+        row.appendChild(checkbox);
+        row.appendChild(title);
+        row.appendChild(detail);
+        row.appendChild(del);
+
+        list.appendChild(row);
+    });
+}
+
+/* =================================
+   7. ショップ
+================================= */
+
+function buyWeapon(id) {
+
+    const weapon = weapons.find(w => w.id === id);
+
+    if (!weapon) return;
+
+    if (game.weapons.includes(id)) {
+        alert("この武器はすでに持っています。");
+        return;
+    }
+
+    if (game.points < weapon.price) {
+        alert("ポイントが不足しています。");
+        return;
+    }
+
+    if (!confirm(weapon.name + "を購入しますか？")) return;
+
+    game.points -= weapon.price;
+
+    game.weapons.push(id);
+
+    unlockAchievement("firstBuy");
+
+    addLog(weapon.name + "を購入した！");
+
+    saveGame();
+    renderAll();
+}
+
+function buyItem(id) {
+
+    const item = items.find(i => i.id === id);
+
+    if (!item) return;
+
+    if (game.points < item.price) {
+        alert("ポイントが不足しています。");
+        return;
+    }
+
+    if (!confirm(item.name + "を購入しますか？")) return;
+
+    game.points -= item.price;
+
+    game.items[id] = (game.items[id] || 0) + 1;
+
+    unlockAchievement("firstBuy");
+
+    addLog(item.name + "を購入した！");
+
+    saveGame();
+    renderAll();
+}
+
+// 武器ショップ
+function renderWeaponShop() {
+
+    const area = document.getElementById("weaponShop");
+
+    area.textContent = "";
+
+    weapons.forEach(weapon => {
+
+        const card = document.createElement("div");
+
+        card.className = "item-card";
+
+        const owned = game.weapons.includes(weapon.id);
+
+        card.innerHTML = `
+            <div class="item-icon">${weapon.icon}</div>
+            <h3>${weapon.name}</h3>
+            <p>価格：${weapon.price}pt</p>
+            <p>攻撃力：+${weapon.bonus}</p>
+        `;
+
+        const button = document.createElement("button");
+
+        button.textContent = owned ? "購入済み" : "購入";
+
+        button.disabled = owned;
+
+        button.addEventListener("click", () => {
+            buyWeapon(weapon.id);
+        });
+
+        card.appendChild(button);
+
+        area.appendChild(card);
+    });
+}
+
+// アイテムショップ
+function renderItemShop() {
+
+    const area = document.getElementById("itemShop");
+
+    area.textContent = "";
+
+    items.forEach(item => {
+
+        const card = document.createElement("div");
+
+        card.className = "item-card";
+
+        card.innerHTML = `
+            <div class="item-icon">${item.icon}</div>
+            <h3>${item.name}</h3>
+            <p>価格：${item.price}pt</p>
+            <p>${item.description}</p>
+        `;
+
+        const button = document.createElement("button");
+
+        button.textContent = "購入";
+
+        button.addEventListener("click", () => {
+            buyItem(item.id);
+        });
+
+        card.appendChild(button);
+
+        area.appendChild(card);
+    });
+}
+
+/* =================================
+   8. 装備・アイテム使用
+================================= */
+
+function equipWeapon(id) {
+
+    if (!game.weapons.includes(id)) return;
+
+    game.equippedWeapon = id;
+
+    addLog(weapons.find(w => w.id === id).name + "を装備した！");
+
+    saveGame();
+    renderAll();
+}
+
+function useItem(id) {
+
+    if (!game.items[id] || game.items[id] <= 0) return;
+
+    if (id === "potion") {
+
+        game.items[id]--;
+
+        alert("回復薬を使用しました！");
+
+    } else if (id === "bomb") {
+
+        game.items[id]--;
+
+        attackMonster(30);
+
+        addLog("爆弾を使用した！");
+
+    } else if (id === "thunderStone") {
+
+        game.items[id]--;
+
+        attackMonster(100);
+
+        addLog("雷の魔石を使用した！");
+
+    }
+
+    saveGame();
+    renderAll();
+}
+
+// インベントリ
+function renderInventory() {
+
+    const area = document.getElementById("inventory");
+
+    area.textContent = "";
+
+    weapons.forEach(weapon => {
+
+        if (!game.weapons.includes(weapon.id)) return;
+
+        const row = document.createElement("div");
+
+        row.className = "todo-item";
+
+        const text = document.createElement("span");
+
+        text.className = "todo-title";
+
+        text.textContent = weapon.name + " +" + weapon.bonus;
+
+        const button = document.createElement("button");
+
+        button.textContent =
+            game.equippedWeapon === weapon.id
+            ? "装備中"
+            : "装備する";
+
+        button.disabled = game.equippedWeapon === weapon.id;
+
+        button.addEventListener("click", () => {
+            equipWeapon(weapon.id);
+        });
+
+        row.appendChild(text);
+        row.appendChild(button);
+
+        area.appendChild(row);
+    });
+
+    items.forEach(item => {
+
+        const quantity = game.items[item.id] || 0;
+
+        if (quantity <= 0) return;
+
+        const row = document.createElement("div");
+
+        row.className = "todo-item";
+
+        const text = document.createElement("span");
+
+        text.className = "todo-title";
+
+        text.textContent = item.name + " × " + quantity;
+
+        const button = document.createElement("button");
+
+        button.textContent = "使用";
+
+        button.addEventListener("click", () => {
+            useItem(item.id);
+        });
+
+        row.appendChild(text);
+        row.appendChild(button);
+
+        area.appendChild(row);
+    });
+
+    if (area.children.length === 0) {
+        area.textContent = "所持アイテムはありません。";
+    }
+}
+
+/* =================================
+   9. モンスター図鑑
+================================= */
+
+function renderBook() {
+
+    const area = document.getElementById("monsterBook");
+
+    area.textContent = "";
+
+    monsters.forEach(monster => {
+
+        const kills = game.defeated[monster.id] || 0;
+
+        const card = document.createElement("div");
+
+        card.className = "item-card";
+
+        const icon = document.createElement("div");
+
+        icon.className = "item-icon";
+
+        icon.textContent = kills > 0 ? monster.emoji : "❔";
+
+        const name = document.createElement("h3");
+
+        name.textContent = kills > 0 ? monster.name : "？？？";
+
+        const hp = document.createElement("p");
+
+        hp.textContent = kills > 0
+            ? "最大HP：" + monster.hp
+            : "未発見";
+
+        const count = document.createElement("p");
+
+        count.textContent = "撃破回数：" + kills;
+
+        card.appendChild(icon);
+        card.appendChild(name);
+        card.appendChild(hp);
+        card.appendChild(count);
+
+        area.appendChild(card);
+    });
+}
+
+/* =================================
+   10. 実績
+================================= */
+
+function renderAchievements() {
+
+    const area = document.getElementById("achievements");
+
+    area.textContent = "";
+
+    achievementList.forEach(achievement => {
+
+        const card = document.createElement("div");
+
+        card.className = "item-card";
+
+        const unlocked = !!game.achievements[achievement.id];
+
+        const title = document.createElement("h3");
+
+        title.textContent =
+            (unlocked ? "🏆 " : "🔒 ") + achievement.name;
+
+        const description = document.createElement("p");
+
+        description.textContent = achievement.description;
+
+        const status = document.createElement("p");
+
+        status.textContent = unlocked ? "達成済み" : "未達成";
+
+        card.appendChild(title);
+        card.appendChild(description);
+        card.appendChild(status);
+
+        area.appendChild(card);
+    });
+}
+
+/* =================================
+   11. 画面更新
+================================= */
+
+function renderAll() {
+
+    const monster = currentMonster();
+
+    document.getElementById("level").textContent = game.level;
+
+    document.getElementById("exp").textContent =
+        game.exp + " / " + requiredExp();
+
+    document.getElementById("points").textContent = game.points;
+
+    document.getElementById("playerName").textContent =
+        game.playerName;
+
+    document.getElementById("homeMonster").textContent =
+        monster.name;
+
+    document.getElementById("homeHP").textContent =
+        "HP " + game.monsterHP + " / " + monster.hp;
+
+    document.getElementById("homeHPBar").style.width =
+        (game.monsterHP / monster.hp * 100) + "%";
+
+    document.getElementById("homeLevel").textContent =
+        "LEVEL " + game.level;
+
+    document.getElementById("homeExp").textContent =
+        game.exp + " / " + requiredExp();
+
+    document.getElementById("homeExpBar").style.width =
+        (game.exp / requiredExp() * 100) + "%";
+
+    document.getElementById("homePoints").textContent =
+        "QUEST POINT " + game.points + " pt";
+
+    document.getElementById("enemyName").textContent =
+        monster.name;
+
+    document.getElementById("battleMonsterName").textContent =
+        monster.name;
+
+    document.getElementById("battleMonster").textContent =
+        monster.emoji;
+
+    document.getElementById("enemyHP").textContent =
+        "HP " + game.monsterHP + " / " + monster.hp;
+
+    document.getElementById("enemyHPBar").style.width =
+        (game.monsterHP / monster.hp * 100) + "%";
+
+    document.getElementById("attackPower").textContent =
+        "基本ダメージ + " + attackBonus();
+
+    document.getElementById("shopPoints").textContent =
+        game.points;
+
+    document.getElementById("statusName").textContent =
+        game.playerName;
+
+    document.getElementById("statusLevel").textContent =
+        game.level;
+
+    document.getElementById("statusExp").textContent =
+        game.exp;
+
+    document.getElementById("statusPoints").textContent =
+        game.points;
+
+    const equipped = weapons.find(w =>
+        w.id === game.equippedWeapon
+    );
+
+    document.getElementById("equippedWeapon").textContent =
+        equipped ? equipped.name : "素手";
+
+    document.getElementById("weaponBonus").textContent =
+        attackBonus();
+
+    renderTodos();
+    renderWeaponShop();
+    renderItemShop();
+    renderInventory();
+    renderBook();
+    renderAchievements();
+}
+
+// 最初の表示
+renderAll();
+
+</script>
+
+</body>
+</html>
